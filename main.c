@@ -584,9 +584,6 @@ void handleGameInput(uint8_t input)
             // Successful move
             playMoveSound();
 
-            // Switch to next player
-            changePlayer(game);
-
             // Refresh display
             updateDisplay();
         }
