@@ -68,6 +68,7 @@ void computerMove(Game *game);
 void switchGame(void);
 
 // buzzer functions
+void playTone(uint16_t frequency, uint16_t duration);
 void playMoveSound(void);
 void playErrorSound(void);
 void playWinSound(void);
@@ -149,13 +150,27 @@ int main(void)
         {
             // Check if it is the computer's turn
             if (games[activeGame].gameMode == MODE_PVC &&
-            games[activeGame].currentPlayer == PLAYER_O &&
-            games[activeGame].gameStatus == GAME_RUNNING)
+                games[activeGame].currentPlayer == PLAYER_O &&
+                games[activeGame].gameStatus == GAME_RUNNING)
             {
                 computerMove(&games[activeGame]);
-        
+
                 // Display the computer's move
                 updateDisplay();
+
+                // Check result of the computer's move
+                if (games[activeGame].gameStatus == O_WIN)
+                {
+                playWinSound();
+                }
+                else if (games[activeGame].gameStatus == GAME_DRAW)
+                {
+                playDrawSound();
+                }
+                else
+                {
+                playMoveSound();
+                }
             }
             else
             {
@@ -274,7 +289,20 @@ void configureLCD(void)
 
 void configureBuzzer(void)
 {
-    // TODO: Configure timer and PWM for buzzer
+    // Configure P2.7 as Timer B0.6 output
+    P2DIR |= BIT7;
+    P2SEL0 |= BIT7;
+    P2SEL1 &= ~BIT7;
+
+    // Configure Timer B0 using SMCLK
+    TB0CTL = TBSSEL_2 | MC_0 | TBCLR;
+
+    // Configure initial frequency and duty cycle
+    TB0CCR0 = 16000 - 1;
+    TB0CCR6 = 8000;
+
+    // Keep buzzer off initially
+    TB0CCTL6 = OUTMOD_0;
 }
 
 void configureButtons(void)
@@ -732,11 +760,23 @@ void handleGameInput(uint8_t input)
         // Attempt to place current player's symbol
         if (placeMove(game))
         {
-            // Successful move
-            playMoveSound();
-
             // Refresh display
             updateDisplay();
+
+            // Check result of the move
+            if (game->gameStatus == X_WIN ||
+                game->gameStatus == O_WIN)
+            {
+                playWinSound();
+            }
+            else if (game->gameStatus == GAME_DRAW)
+            {
+                playDrawSound();
+            }
+            else
+            {
+                playMoveSound();
+            }
         }
         else
         {
@@ -793,24 +833,69 @@ void switchGame(void)
 }
 
 // buzzer functions
+void playTone(uint16_t frequency, uint16_t duration)
+{
+    uint16_t period;
+    uint16_t i;
+
+    // Calculate PWM period using 16 MHz SMCLK
+    period = (uint16_t)(16000000UL / frequency);
+
+    // Stop and clear timer
+    TB0CTL = TBSSEL_2 | MC_0 | TBCLR;
+
+    // Configure frequency and 50% duty cycle
+    TB0CCR0 = period - 1;
+    TB0CCR6 = period / 2;
+
+    // Enable reset/set PWM output
+    TB0CCTL6 = OUTMOD_7;
+
+    // Start timer in up mode
+    TB0CTL = TBSSEL_2 | MC_1 | TBCLR;
+
+    // Maintain sound for specified duration
+    for (i = 0; i < duration; i++)
+    {
+        __delay_cycles(16000);
+    }
+
+    // Stop timer and turn off buzzer
+    TB0CTL = TBSSEL_2 | MC_0 | TBCLR;
+    TB0CCTL6 = OUTMOD_0;
+}
+
 void playMoveSound(void)
 {
-    // TODO: Short beep for successful move
+    // Short beep for successful move
+    playTone(1500, 60);
 }
 
 void playErrorSound(void)
 {
-    // TODO: Low-pitched beep for invalid move
+    // Low-pitched beep for invalid move
+    playTone(400, 150);
 }
 
 void playWinSound(void)
 {
-    // TODO: Victory melody
+    // Ascending victory melody
+    playTone(1000, 100);
+    __delay_cycles(800000);
+
+    playTone(1500, 100);
+    __delay_cycles(800000);
+
+    playTone(2000, 200);
 }
 
 void playDrawSound(void)
 {
-    // TODO: Sound for a draw
+    // Two beeps for a draw
+    playTone(600, 100);
+    __delay_cycles(800000);
+
+    playTone(600, 100);
 }
 
 // Button interrupt service routine

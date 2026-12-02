@@ -1,10 +1,10 @@
 ******************************************************************************
                   MSP430 Linker PC v21.6.3                     
 ******************************************************************************
->> Linked Wed Dec  2 16:22:56 2026
+>> Linked Wed Dec  2 18:04:40 2026
 
 OUTPUT FILE NAME:   <LabProject.out>
-ENTRY POINT SYMBOL: "_c_int00_noargs_mpu"  address: 00004400
+ENTRY POINT SYMBOL: "_c_int00_noargs_mpu"  address: 00004426
 
 
 MEMORY CONFIGURATION
@@ -19,7 +19,7 @@ MEMORY CONFIGURATION
   INFOB                 00001900   00000080  00000000  00000080  RWIX
   INFOA                 00001980   00000080  00000000  00000080  RWIX
   RAM                   00001c00   00000800  000000e9  00000717  RWIX
-  FRAM                  00004400   0000bb80  000004ea  0000b696  RWIX
+  FRAM                  00004400   0000bb80  00000510  0000b670  RWIX
   JTAGSIGNATURE         0000ff80   00000004  00000004  00000000  RWIX  ffff 
   BSLSIGNATURE          0000ff84   00000004  00000004  00000000  RWIX  ffff 
   IPESIGNATURE          0000ff88   00000008  00000008  00000000  RWIX  ffff 
@@ -79,7 +79,7 @@ MEMORY CONFIGURATION
   INT53                 0000fffa   00000002  00000002  00000000  RWIX
   INT54                 0000fffc   00000002  00000002  00000000  RWIX
   RESET                 0000fffe   00000002  00000002  00000000  RWIX
-  FRAM2                 00010000   00013ff8  00002cc8  00011330  RWIX
+  FRAM2                 00010000   00013ff8  00002efc  000110fc  RWIX
 
 
 SECTION ALLOCATION MAP
@@ -108,12 +108,12 @@ section   page    origin      length       input sections
 .ipe_vars 
 *          0    00004400    00000000     UNINITIALIZED
 
-.cinit     0    000048bc    0000002e     
-                  000048bc    0000000c     (__TI_handler_table)
-                  000048c8    0000000b     (.cinit..data.load) [load image, compression = lzss]
-                  000048d3    00000001     --HOLE-- [fill = 0]
-                  000048d4    00000006     (.cinit..bss.load) [load image, compression = zero_init]
-                  000048da    00000010     (__TI_cinit_table)
+.cinit     0    000048e2    0000002e     
+                  000048e2    0000000c     (__TI_handler_table)
+                  000048ee    0000000b     (.cinit..data.load) [load image, compression = lzss]
+                  000048f9    00000001     --HOLE-- [fill = 0]
+                  000048fa    00000006     (.cinit..bss.load) [load image, compression = zero_init]
+                  00004900    00000010     (__TI_cinit_table)
 
 .binit     0    00004400    00000000     
 
@@ -121,9 +121,10 @@ section   page    origin      length       input sections
 *          0    00004400    00000000     UNINITIALIZED
 
 .text:_isr 
-*          0    00004400    00000028     
-                  00004400    00000020     rts430x_lc_rd_eabi.lib : boot.c.obj (.text:_isr:_c_int00_noargs_mpu)
-                  00004420    00000008                            : isr_trap.asm.obj (.text:_isr:__TI_ISR_TRAP)
+*          0    00004400    0000004e     
+                  00004400    00000026     main.obj (.text:_isr:PORT3_ISR)
+                  00004426    00000020     rts430x_lc_rd_eabi.lib : boot.c.obj (.text:_isr:_c_int00_noargs_mpu)
+                  00004446    00000008                            : isr_trap.asm.obj (.text:_isr:__TI_ISR_TRAP)
 
 .bss       0    00001c00    00000042     UNINITIALIZED
                   00001c00    0000001c     (.common:g_sContext)
@@ -165,7 +166,7 @@ PORT4      0    0000ffcc    00000002
                   0000ffcc    00000002     rts430x_lc_rd_eabi.lib : int30.asm.obj (.int30)
 
 PORT3      0    0000ffce    00000002     
-                  0000ffce    00000002     rts430x_lc_rd_eabi.lib : int31.asm.obj (.int31)
+                  0000ffce    00000002     main.obj (.int31)
 
 TIMER3_A1 
 *          0    0000ffd0    00000002     
@@ -249,105 +250,112 @@ SYSNMI     0    0000fffc    00000002
 .reset     0    0000fffe    00000002     
                   0000fffe    00000002     rts430x_lc_rd_eabi.lib : boot.c.obj (.reset)
 
-.const     0    00004428    00000494     
-                  00004428    000002f8     fontfixed6x8.obj (.const:.string:g_pucFontFixed6x8Data)
-                  00004720    000000c8     fontfixed6x8.obj (.const:g_sFontFixed6x8)
-                  000047e8    00000076     main.obj (.const:.string)
-                  0000485e    0000002c     lcd_driver.obj (.const:g_sCrystalfontz128x128)
-                  0000488a    00000012     game_logic.obj (.const:moveOrder)
-                  0000489c    00000008     lcd_driver.obj (.const:$P$T0$1)
-                  000048a4    00000008     main.obj (.const:$P$T0$1)
-                  000048ac    00000008     main.obj (.const:$P$T1$2)
-                  000048b4    00000008     main.obj (.const:$P$T2$3)
+.const     0    0000444e    00000494     
+                  0000444e    000002f8     fontfixed6x8.obj (.const:.string:g_pucFontFixed6x8Data)
+                  00004746    000000c8     fontfixed6x8.obj (.const:g_sFontFixed6x8)
+                  0000480e    00000076     main.obj (.const:.string)
+                  00004884    0000002c     lcd_driver.obj (.const:g_sCrystalfontz128x128)
+                  000048b0    00000012     game_logic.obj (.const:moveOrder)
+                  000048c2    00000008     lcd_driver.obj (.const:$P$T0$1)
+                  000048ca    00000008     main.obj (.const:$P$T0$1)
+                  000048d2    00000008     main.obj (.const:$P$T1$2)
+                  000048da    00000008     main.obj (.const:$P$T2$3)
 
-.text      0    00010000    00002cc8     
+.text      0    00010000    00002efc     
                   00010000    00000808     string.obj (.text:Graphics_drawString)
                   00010808    00000396     circle.obj (.text:Graphics_drawCircle)
                   00010b9e    000002b4     line.obj (.text:Graphics_drawLine)
                   00010e52    00000224     line.obj (.text:Graphics_clipLine)
                   00011076    000001a8     main.obj (.text:drawStatus)
                   0001121e    000001a2     main.obj (.text:drawWinningLine)
-                  000113c0    0000014a     game_logic.obj (.text:minimax)
-                  0001150a    00000140     main.obj (.text:drawMenu)
-                  0001164a    0000013c     lcd_driver.obj (.text:Crystalfontz128x128_PixelDrawMultiple)
-                  00011786    0000012c     main.obj (.text:drawBoard)
-                  000118b2    00000118     lcd_driver.obj (.text:Crystalfontz128x128_Init)
-                  000119ca    00000104     rectangle.obj (.text:Graphics_drawRectangle)
-                  00011ace    000000f2     game_logic.obj (.text:checkWinner)
-                  00011bc0    000000dc     line.obj (.text:Graphics_drawLineH)
-                  00011c9c    000000d2     line.obj (.text:Graphics_drawLineV)
-                  00011d6e    000000d2     main.obj (.text:drawX)
-                  00011e40    000000ce     main.obj (.text:main)
-                  00011f0e    000000c2     string.obj (.text:Graphics_getStringWidth)
-                  00011fd0    000000b4     game_logic.obj (.text:computerMove)
-                  00012084    000000b2     main.obj (.text:readJoystick)
-                  00012136    000000a8     lcd_driver.obj (.text:Crystalfontz128x128_SetDrawFrame)
-                  000121de    00000082     main.obj (.text:updateDisplay)
-                  00012260    0000007a     game_logic.obj (.text:placeMove)
-                  000122da    00000078     string.obj (.text:Graphics_drawStringCentered)
-                  00012352    00000076     rts430x_lc_rd_eabi.lib : copy_decompress_lzss.c.obj (.text:decompress:lzss:__TI_decompress_lzss)
-                  000123c8    00000072     line.obj (.text:Graphics_getClipCode)
-                  0001243a    00000060     main.obj (.text:drawCursor)
-                  0001249a    0000005c     main.obj (.text:drawO)
-                  000124f6    0000005c     main.obj (.text:handleGameInput)
-                  00012552    0000005a     lcd_driver.obj (.text:Crystalfontz128x128_RectFill)
-                  000125ac    00000058     rts430x_lc_rd_eabi.lib : div32u.asm.obj (.text)
-                  00012604    00000054                            : autoinit.c.obj (.text:__TI_auto_init_nobinit_nopinit_hold_wdt:__TI_auto_init_nobinit_nopinit_hold_wdt)
-                  00012658    00000054     game_logic.obj (.text:initializeGame)
-                  000126ac    0000004a     string.obj (.text:Graphics_getNumberOfLeadingZeros)
-                  000126f6    00000048     lower_driver.obj (.text:HAL_LCD_SpiInit)
-                  0001273e    00000046     lcd_driver.obj (.text:Crystalfontz128x128_SetOrientation)
-                  00012784    00000046     main.obj (.text:configureLCD)
-                  000127ca    00000042     lcd_driver.obj (.text:Crystalfontz128x128_ColorTranslate)
-                  0001280c    00000042     game_logic.obj (.text:isBoardFull)
-                  0001284e    00000042     main.obj (.text:moveCursor)
-                  00012890    00000040     main.obj (.text:configureADC)
-                  000128d0    00000040     rts430x_lc_rd_eabi.lib : div32s.asm.obj (.text)
-                  00012910    0000003e                            : lsr32.asm.obj (.text:l_lsr_const)
-                  0001294e    0000003c     lcd_driver.obj (.text:Crystalfontz128x128_LineDrawV)
-                  0001298a    0000003c     context.obj (.text:Graphics_initContext)
-                  000129c6    0000003a     lcd_driver.obj (.text:Crystalfontz128x128_LineDrawH)
-                  00012a00    00000036     lower_driver.obj (.text:HAL_LCD_PortInit)
-                  00012a36    00000030     lcd_driver.obj (.text:Crystalfontz128x128_ClearScreen)
-                  00012a66    0000002e     lcd_driver.obj (.text:Crystalfontz128x128_PixelDraw)
-                  00012a94    0000002e     main.obj (.text:configureClock)
-                  00012ac2    0000002c     MSPMPU_INIT_LIB_CCS_msp430_large_code_restricted_data.lib : mpu_init.o (.text:__mpu_init)
-                  00012aee    00000028     context.obj (.text:Graphics_drawPixel)
-                  00012b16    00000024     rts430x_lc_rd_eabi.lib : copy_zero_init.c.obj (.text:decompress:ZI:__TI_zero_init_nomemset:__TI_zero_init_nomemset)
-                  00012b3a    00000024                            : mult32_f5hw.asm.obj (.text)
-                  00012b5e    0000001a     display.obj (.text:Graphics_drawHorizontalLineOnDisplay)
-                  00012b78    0000001a     display.obj (.text:Graphics_drawVerticalLineOnDisplay)
-                  00012b92    0000001a     main.obj (.text:configureGPIO)
-                  00012bac    00000018     context.obj (.text:Graphics_setBackgroundColor)
-                  00012bc4    00000018     context.obj (.text:Graphics_setForegroundColor)
-                  00012bdc    00000018     game_logic.obj (.text:changePlayer)
-                  00012bf4    00000018     rts430x_lc_rd_eabi.lib : mult16_f5hw.asm.obj (.text)
-                  00012c0c    00000014                            : memcpy.c.obj (.text:memcpy)
-                  00012c20    00000012     lower_driver.obj (.text:HAL_LCD_writeCommand)
-                  00012c32    00000012     lower_driver.obj (.text:HAL_LCD_writeData)
-                  00012c44    00000012     rts430x_lc_rd_eabi.lib : copy_decompress_none.c.obj (.text:decompress:none:__TI_decompress_none)
-                  00012c56    00000010     context.obj (.text:Graphics_clearDisplay)
-                  00012c66    00000010     main.obj (.text:switchGame)
-                  00012c76    0000000e     display.obj (.text:Graphics_clearDisplayOnDisplay)
-                  00012c84    0000000e     display.obj (.text:Graphics_drawPixelOnDisplay)
-                  00012c92    0000000e     display.obj (.text:Graphics_translateColorOnDisplay)
-                  00012ca0    0000000a     rts430x_lc_rd_eabi.lib : lsl16.asm.obj (.text)
-                  00012caa    0000000a                            : lsr16.asm.obj (.text)
-                  00012cb4    00000006     context.obj (.text:Graphics_setFont)
-                  00012cba    00000006     rts430x_lc_rd_eabi.lib : exit.c.obj (.text:abort)
-                  00012cc0    00000004                            : pre_init.c.obj (.text:_system_pre_init)
-                  00012cc4    00000002     lcd_driver.obj (.text:Crystalfontz128x128_Flush)
-                  00012cc6    00000002     rts430x_lc_rd_eabi.lib : startup.c.obj (.text:_system_post_cinit)
+                  000113c0    00000172     main.obj (.text:main)
+                  00011532    0000014a     game_logic.obj (.text:minimax)
+                  0001167c    00000140     main.obj (.text:drawMenu)
+                  000117bc    0000013c     lcd_driver.obj (.text:Crystalfontz128x128_PixelDrawMultiple)
+                  000118f8    0000012c     main.obj (.text:drawBoard)
+                  00011a24    00000118     lcd_driver.obj (.text:Crystalfontz128x128_Init)
+                  00011b3c    00000104     rectangle.obj (.text:Graphics_drawRectangle)
+                  00011c40    000000f2     game_logic.obj (.text:checkWinner)
+                  00011d32    000000dc     line.obj (.text:Graphics_drawLineH)
+                  00011e0e    000000d2     line.obj (.text:Graphics_drawLineV)
+                  00011ee0    000000d2     main.obj (.text:drawX)
+                  00011fb2    000000c2     string.obj (.text:Graphics_getStringWidth)
+                  00012074    000000b4     game_logic.obj (.text:computerMove)
+                  00012128    000000b2     main.obj (.text:readJoystick)
+                  000121da    000000a8     lcd_driver.obj (.text:Crystalfontz128x128_SetDrawFrame)
+                  00012282    0000008c     main.obj (.text:handleGameInput)
+                  0001230e    00000082     main.obj (.text:updateDisplay)
+                  00012390    0000007a     game_logic.obj (.text:placeMove)
+                  0001240a    00000078     string.obj (.text:Graphics_drawStringCentered)
+                  00012482    00000076     rts430x_lc_rd_eabi.lib : copy_decompress_lzss.c.obj (.text:decompress:lzss:__TI_decompress_lzss)
+                  000124f8    00000072     line.obj (.text:Graphics_getClipCode)
+                  0001256a    00000060     main.obj (.text:drawCursor)
+                  000125ca    0000005c     main.obj (.text:drawO)
+                  00012626    0000005a     lcd_driver.obj (.text:Crystalfontz128x128_RectFill)
+                  00012680    0000005a     main.obj (.text:playTone)
+                  000126da    00000058     rts430x_lc_rd_eabi.lib : div32u.asm.obj (.text)
+                  00012732    00000054                            : autoinit.c.obj (.text:__TI_auto_init_nobinit_nopinit_hold_wdt:__TI_auto_init_nobinit_nopinit_hold_wdt)
+                  00012786    00000054     game_logic.obj (.text:initializeGame)
+                  000127da    00000052     main.obj (.text:playWinSound)
+                  0001282c    0000004a     string.obj (.text:Graphics_getNumberOfLeadingZeros)
+                  00012876    00000048     lower_driver.obj (.text:HAL_LCD_SpiInit)
+                  000128be    00000046     lcd_driver.obj (.text:Crystalfontz128x128_SetOrientation)
+                  00012904    00000046     main.obj (.text:configureLCD)
+                  0001294a    00000042     lcd_driver.obj (.text:Crystalfontz128x128_ColorTranslate)
+                  0001298c    00000042     game_logic.obj (.text:isBoardFull)
+                  000129ce    00000042     main.obj (.text:moveCursor)
+                  00012a10    00000040     main.obj (.text:configureADC)
+                  00012a50    00000040     rts430x_lc_rd_eabi.lib : div32s.asm.obj (.text)
+                  00012a90    0000003e     main.obj (.text:configureButtons)
+                  00012ace    0000003e     rts430x_lc_rd_eabi.lib : lsr32.asm.obj (.text:l_lsr_const)
+                  00012b0c    0000003c     lcd_driver.obj (.text:Crystalfontz128x128_LineDrawV)
+                  00012b48    0000003c     context.obj (.text:Graphics_initContext)
+                  00012b84    0000003a     lcd_driver.obj (.text:Crystalfontz128x128_LineDrawH)
+                  00012bbe    00000036     lower_driver.obj (.text:HAL_LCD_PortInit)
+                  00012bf4    00000030     lcd_driver.obj (.text:Crystalfontz128x128_ClearScreen)
+                  00012c24    00000030     main.obj (.text:playDrawSound)
+                  00012c54    0000002e     lcd_driver.obj (.text:Crystalfontz128x128_PixelDraw)
+                  00012c82    0000002e     main.obj (.text:configureClock)
+                  00012cb0    0000002c     MSPMPU_INIT_LIB_CCS_msp430_large_code_restricted_data.lib : mpu_init.o (.text:__mpu_init)
+                  00012cdc    0000002a     main.obj (.text:configureBuzzer)
+                  00012d06    00000028     context.obj (.text:Graphics_drawPixel)
+                  00012d2e    00000024     rts430x_lc_rd_eabi.lib : copy_zero_init.c.obj (.text:decompress:ZI:__TI_zero_init_nomemset:__TI_zero_init_nomemset)
+                  00012d52    00000024                            : mult32_f5hw.asm.obj (.text)
+                  00012d76    0000001a     display.obj (.text:Graphics_drawHorizontalLineOnDisplay)
+                  00012d90    0000001a     display.obj (.text:Graphics_drawVerticalLineOnDisplay)
+                  00012daa    0000001a     main.obj (.text:configureGPIO)
+                  00012dc4    00000018     context.obj (.text:Graphics_setBackgroundColor)
+                  00012ddc    00000018     context.obj (.text:Graphics_setForegroundColor)
+                  00012df4    00000018     game_logic.obj (.text:changePlayer)
+                  00012e0c    00000018     rts430x_lc_rd_eabi.lib : mult16_f5hw.asm.obj (.text)
+                  00012e24    00000014                            : memcpy.c.obj (.text:memcpy)
+                  00012e38    00000012     lower_driver.obj (.text:HAL_LCD_writeCommand)
+                  00012e4a    00000012     lower_driver.obj (.text:HAL_LCD_writeData)
+                  00012e5c    00000012     rts430x_lc_rd_eabi.lib : copy_decompress_none.c.obj (.text:decompress:none:__TI_decompress_none)
+                  00012e6e    00000010     context.obj (.text:Graphics_clearDisplay)
+                  00012e7e    00000010     main.obj (.text:switchGame)
+                  00012e8e    0000000e     display.obj (.text:Graphics_clearDisplayOnDisplay)
+                  00012e9c    0000000e     display.obj (.text:Graphics_drawPixelOnDisplay)
+                  00012eaa    0000000e     display.obj (.text:Graphics_translateColorOnDisplay)
+                  00012eb8    0000000e     main.obj (.text:playErrorSound)
+                  00012ec6    0000000e     main.obj (.text:playMoveSound)
+                  00012ed4    0000000a     rts430x_lc_rd_eabi.lib : lsl16.asm.obj (.text)
+                  00012ede    0000000a                            : lsr16.asm.obj (.text)
+                  00012ee8    00000006     context.obj (.text:Graphics_setFont)
+                  00012eee    00000006     rts430x_lc_rd_eabi.lib : exit.c.obj (.text:abort)
+                  00012ef4    00000004                            : pre_init.c.obj (.text:_system_pre_init)
+                  00012ef8    00000002     lcd_driver.obj (.text:Crystalfontz128x128_Flush)
+                  00012efa    00000002     rts430x_lc_rd_eabi.lib : startup.c.obj (.text:_system_post_cinit)
 
 MODULE SUMMARY
 
        Module                       code    ro data   rw data
        ------                       ----    -------   -------
     .\
-       main.obj                     2754    142       63     
+       main.obj                     3356    144       63     
        game_logic.obj               1048    18        0      
     +--+----------------------------+-------+---------+---------+
-       Total:                       3802    160       63     
+       Total:                       4404    162       63     
                                                              
     .\GrLib\fonts\
        fontfixed6x8.obj             0       960       0      
@@ -396,7 +404,6 @@ MODULE SUMMARY
        int28.asm.obj                0       2         0      
        int29.asm.obj                0       2         0      
        int30.asm.obj                0       2         0      
-       int31.asm.obj                0       2         0      
        int32.asm.obj                0       2         0      
        int33.asm.obj                0       2         0      
        int34.asm.obj                0       2         0      
@@ -422,24 +429,24 @@ MODULE SUMMARY
        int54.asm.obj                0       2         0      
        startup.c.obj                2       0         0      
     +--+----------------------------+-------+---------+---------+
-       Total:                       622     58        0      
+       Total:                       622     56        0      
                                                              
        Stack:                       0       0         160    
        Linker Generated:            0       45        0      
     +--+----------------------------+-------+---------+---------+
-       Grand Total:                 11504   1275      233    
+       Grand Total:                 12106   1275      233    
 
 
 LINKER GENERATED COPY TABLES
 
-__TI_cinit_table @ 000048da records: 2, size/record: 8, table size: 16
-	.data: load addr=000048c8, load size=0000000b bytes, run addr=00001c42, run size=00000007 bytes, compression=lzss
-	.bss: load addr=000048d4, load size=00000006 bytes, run addr=00001c00, run size=00000042 bytes, compression=zero_init
+__TI_cinit_table @ 00004900 records: 2, size/record: 8, table size: 16
+	.data: load addr=000048ee, load size=0000000b bytes, run addr=00001c42, run size=00000007 bytes, compression=lzss
+	.bss: load addr=000048fa, load size=00000006 bytes, run addr=00001c00, run size=00000042 bytes, compression=zero_init
 
 
 LINKER GENERATED HANDLER TABLE
 
-__TI_handler_table @ 000048bc records: 3, size/record: 4, table size: 12
+__TI_handler_table @ 000048e2 records: 3, size/record: 4, table size: 12
 	index: 0, handler: __TI_zero_init
 	index: 1, handler: __TI_decompress_lzss
 	index: 2, handler: __TI_decompress_none
@@ -706,7 +713,7 @@ address   name
 000009ce  AESAXIN_L                              
 000004be  BCD2BIN                                
 000004bc  BIN2BCD                                
-00012cba  C$$EXIT                                
+00012eee  C$$EXIT                                
 0000043e  CAPTIO0CTL                             
 0000043f  CAPTIO0CTL_H                           
 0000043e  CAPTIO0CTL_L                           
@@ -809,9 +816,9 @@ address   name
 0000016c  CSCTL6                                 
 0000016d  CSCTL6_H                               
 0000016c  CSCTL6_L                               
-000118b2  Crystalfontz128x128_Init               
-00012136  Crystalfontz128x128_SetDrawFrame       
-0001273e  Crystalfontz128x128_SetOrientation     
+00011a24  Crystalfontz128x128_Init               
+000121da  Crystalfontz128x128_SetDrawFrame       
+000128be  Crystalfontz128x128_SetOrientation     
 00000510  DMA0CTL                                
 00000516  DMA0DA                                 
 00000518  DMA0DAH                                
@@ -1183,29 +1190,29 @@ address   name
 00000146  GCCTL1                                 
 00000147  GCCTL1_H                               
 00000146  GCCTL1_L                               
-00012c56  Graphics_clearDisplay                  
-00012c76  Graphics_clearDisplayOnDisplay         
+00012e6e  Graphics_clearDisplay                  
+00012e8e  Graphics_clearDisplayOnDisplay         
 00010808  Graphics_drawCircle                    
-00012b5e  Graphics_drawHorizontalLineOnDisplay   
+00012d76  Graphics_drawHorizontalLineOnDisplay   
 00010b9e  Graphics_drawLine                      
-00011bc0  Graphics_drawLineH                     
-00011c9c  Graphics_drawLineV                     
-00012aee  Graphics_drawPixel                     
-00012c84  Graphics_drawPixelOnDisplay            
-000119ca  Graphics_drawRectangle                 
+00011d32  Graphics_drawLineH                     
+00011e0e  Graphics_drawLineV                     
+00012d06  Graphics_drawPixel                     
+00012e9c  Graphics_drawPixelOnDisplay            
+00011b3c  Graphics_drawRectangle                 
 00010000  Graphics_drawString                    
-000122da  Graphics_drawStringCentered            
-00012b78  Graphics_drawVerticalLineOnDisplay     
-00011f0e  Graphics_getStringWidth                
-0001298a  Graphics_initContext                   
-00012bac  Graphics_setBackgroundColor            
-00012cb4  Graphics_setFont                       
-00012bc4  Graphics_setForegroundColor            
-00012c92  Graphics_translateColorOnDisplay       
-00012a00  HAL_LCD_PortInit                       
-000126f6  HAL_LCD_SpiInit                        
-00012c20  HAL_LCD_writeCommand                   
-00012c32  HAL_LCD_writeData                      
+0001240a  Graphics_drawStringCentered            
+00012d90  Graphics_drawVerticalLineOnDisplay     
+00011fb2  Graphics_getStringWidth                
+00012b48  Graphics_initContext                   
+00012dc4  Graphics_setBackgroundColor            
+00012ee8  Graphics_setFont                       
+00012ddc  Graphics_setForegroundColor            
+00012eaa  Graphics_translateColorOnDisplay       
+00012bbe  HAL_LCD_PortInit                       
+00012876  HAL_LCD_SpiInit                        
+00012e38  HAL_LCD_writeCommand                   
+00012e4a  HAL_LCD_writeData                      
 00000a40  LCDBM1                                 
 00000a49  LCDBM10                                
 00000a4a  LCDBM11                                
@@ -1535,6 +1542,7 @@ address   name
 0000012a  PMMIFG                                 
 0000012b  PMMIFG_H                               
 0000012a  PMMIFG_L                               
+00004400  PORT3_ISR                              
 00000158  RCCTL0                                 
 00000159  RCCTL0_H                               
 00000158  RCCTL0_L                               
@@ -1861,15 +1869,15 @@ address   name
 0000015c  WDTCTL_L                               
 00002400  __STACK_END                            
 000000a0  __STACK_SIZE                           
-000048da  __TI_CINIT_Base                        
-000048ea  __TI_CINIT_Limit                       
-000048ea  __TI_CINIT_Warm                        
-000048bc  __TI_Handler_Table_Base                
-000048c8  __TI_Handler_Table_Limit               
-00004420  __TI_ISR_TRAP                          
-00012604  __TI_auto_init_nobinit_nopinit_hold_wdt
-00012352  __TI_decompress_lzss                   
-00012c44  __TI_decompress_none                   
+00004900  __TI_CINIT_Base                        
+00004910  __TI_CINIT_Limit                       
+00004910  __TI_CINIT_Warm                        
+000048e2  __TI_Handler_Table_Base                
+000048ee  __TI_Handler_Table_Limit               
+00004446  __TI_ISR_TRAP                          
+00012732  __TI_auto_init_nobinit_nopinit_hold_wdt
+00012482  __TI_decompress_lzss                   
+00012e5c  __TI_decompress_none                   
 0000ffc6  __TI_int27                             
 0000ffc8  __TI_int28                             
 0000ffca  __TI_int29                             
@@ -1901,81 +1909,88 @@ address   name
 ffffffff  __TI_pprof_out_hndl                    
 ffffffff  __TI_prof_data_size                    
 ffffffff  __TI_prof_data_start                   
-00012b16  __TI_zero_init_nomemset                
+00012d2e  __TI_zero_init_nomemset                
 ffffffff  __c_args__                             
 00000001  __mpu_enable                           
-00012ac2  __mpu_init                             
-000128d0  __mspabi_divli                         
-000125ac  __mspabi_divul                         
-00012bf4  __mspabi_mpyi_f5hw                     
-00012b3a  __mspabi_mpyl_f5hw                     
-000128d0  __mspabi_remli                         
-000125ac  __mspabi_remul                         
-00012ca0  __mspabi_slli                          
-00012caa  __mspabi_srli                          
-00012948  __mspabi_srll_1                        
-00012924  __mspabi_srll_10                       
-00012920  __mspabi_srll_11                       
-0001291c  __mspabi_srll_12                       
-00012918  __mspabi_srll_13                       
-00012914  __mspabi_srll_14                       
-00012910  __mspabi_srll_15                       
-00012944  __mspabi_srll_2                        
-00012940  __mspabi_srll_3                        
-0001293c  __mspabi_srll_4                        
-00012938  __mspabi_srll_5                        
-00012934  __mspabi_srll_6                        
-00012930  __mspabi_srll_7                        
-0001292c  __mspabi_srll_8                        
-00012928  __mspabi_srll_9                        
-00004400  _c_int00_noargs_mpu                    
+00012cb0  __mpu_init                             
+00012a50  __mspabi_divli                         
+000126da  __mspabi_divul                         
+00012e0c  __mspabi_mpyi_f5hw                     
+00012d52  __mspabi_mpyl_f5hw                     
+00012a50  __mspabi_remli                         
+000126da  __mspabi_remul                         
+00012ed4  __mspabi_slli                          
+00012ede  __mspabi_srli                          
+00012b06  __mspabi_srll_1                        
+00012ae2  __mspabi_srll_10                       
+00012ade  __mspabi_srll_11                       
+00012ada  __mspabi_srll_12                       
+00012ad6  __mspabi_srll_13                       
+00012ad2  __mspabi_srll_14                       
+00012ace  __mspabi_srll_15                       
+00012b02  __mspabi_srll_2                        
+00012afe  __mspabi_srll_3                        
+00012afa  __mspabi_srll_4                        
+00012af6  __mspabi_srll_5                        
+00012af2  __mspabi_srll_6                        
+00012aee  __mspabi_srll_7                        
+00012aea  __mspabi_srll_8                        
+00012ae6  __mspabi_srll_9                        
+00004426  _c_int00_noargs_mpu                    
 0000fffe  _reset_vector                          
 00002360  _stack                                 
-00012cc6  _system_post_cinit                     
-00012cc0  _system_pre_init                       
-00012cba  abort                                  
+00012efa  _system_post_cinit                     
+00012ef4  _system_pre_init                       
+00012eee  abort                                  
 00001c42  activeGame                             
-00012bdc  changePlayer                           
-00011ace  checkWinner                            
-00011fd0  computerMove                           
-00012890  configureADC                           
-00012a94  configureClock                         
-00012b92  configureGPIO                          
-00012784  configureLCD                           
+00012df4  changePlayer                           
+00011c40  checkWinner                            
+00012074  computerMove                           
+00012a10  configureADC                           
+00012a90  configureButtons                       
+00012cdc  configureBuzzer                        
+00012c82  configureClock                         
+00012daa  configureGPIO                          
+00012904  configureLCD                           
 00001c43  currentScreen                          
-00011786  drawBoard                              
-0001243a  drawCursor                             
-0001150a  drawMenu                               
-0001249a  drawO                                  
+000118f8  drawBoard                              
+0001256a  drawCursor                             
+0001167c  drawMenu                               
+000125ca  drawO                                  
 00011076  drawStatus                             
 0001121e  drawWinningLine                        
-00011d6e  drawX                                  
+00011ee0  drawX                                  
 00004400  fram_ipe_end                           
 00004400  fram_ipe_start                         
 00004400  fram_rw_start                          
 00004400  fram_rx_start                          
 00001c00  g_sContext                             
-0000485e  g_sCrystalfontz128x128                 
-00004720  g_sFontFixed6x8                        
+00004884  g_sCrystalfontz128x128                 
+00004746  g_sFontFixed6x8                        
 00001c1c  games                                  
-000124f6  handleGameInput                        
-00012658  initializeGame                         
-0001280c  isBoardFull                            
-00011e40  main                                   
-00012c0c  memcpy                                 
-00001c46  menuFlag                               
+00012282  handleGameInput                        
+00012786  initializeGame                         
+0001298c  isBoardFull                            
+000113c0  main                                   
+00012e24  memcpy                                 
 00001c44  menuSelection                          
-0001284e  moveCursor                             
+000129ce  moveCursor                             
 0000a501  mpu_ctl0_value                         
 00001513  mpu_sam_value                          
 00000440  mpu_segment_border1                    
 00000440  mpu_segment_border2                    
-00012260  placeMove                              
-00012084  readJoystick                           
-00012658  resetGame                              
-00012c66  switchGame                             
+00012390  placeMove                              
+00012c24  playDrawSound                          
+00012eb8  playErrorSound                         
+00012ec6  playMoveSound                          
+00012680  playTone                               
+000127da  playWinSound                           
+00012128  readJoystick                           
+00012786  resetGame                              
+00001c46  resetGameFlag                          
+00012e7e  switchGame                             
 00001c45  switchGameFlag                         
-000121de  updateDisplay                          
+0001230e  updateDisplay                          
 
 
 GLOBAL SYMBOLS: SORTED BY Symbol Address 
@@ -3376,22 +3391,23 @@ address   name
 00001c43  currentScreen                          
 00001c44  menuSelection                          
 00001c45  switchGameFlag                         
-00001c46  menuFlag                               
+00001c46  resetGameFlag                          
 00002360  _stack                                 
 00002400  __STACK_END                            
-00004400  _c_int00_noargs_mpu                    
+00004400  PORT3_ISR                              
 00004400  fram_ipe_end                           
 00004400  fram_ipe_start                         
 00004400  fram_rw_start                          
 00004400  fram_rx_start                          
-00004420  __TI_ISR_TRAP                          
-00004720  g_sFontFixed6x8                        
-0000485e  g_sCrystalfontz128x128                 
-000048bc  __TI_Handler_Table_Base                
-000048c8  __TI_Handler_Table_Limit               
-000048da  __TI_CINIT_Base                        
-000048ea  __TI_CINIT_Limit                       
-000048ea  __TI_CINIT_Warm                        
+00004426  _c_int00_noargs_mpu                    
+00004446  __TI_ISR_TRAP                          
+00004746  g_sFontFixed6x8                        
+00004884  g_sCrystalfontz128x128                 
+000048e2  __TI_Handler_Table_Base                
+000048ee  __TI_Handler_Table_Limit               
+00004900  __TI_CINIT_Base                        
+00004910  __TI_CINIT_Limit                       
+00004910  __TI_CINIT_Warm                        
 0000a501  mpu_ctl0_value                         
 0000ffc6  __TI_int27                             
 0000ffc8  __TI_int28                             
@@ -3427,87 +3443,94 @@ address   name
 00010b9e  Graphics_drawLine                      
 00011076  drawStatus                             
 0001121e  drawWinningLine                        
-0001150a  drawMenu                               
-00011786  drawBoard                              
-000118b2  Crystalfontz128x128_Init               
-000119ca  Graphics_drawRectangle                 
-00011ace  checkWinner                            
-00011bc0  Graphics_drawLineH                     
-00011c9c  Graphics_drawLineV                     
-00011d6e  drawX                                  
-00011e40  main                                   
-00011f0e  Graphics_getStringWidth                
-00011fd0  computerMove                           
-00012084  readJoystick                           
-00012136  Crystalfontz128x128_SetDrawFrame       
-000121de  updateDisplay                          
-00012260  placeMove                              
-000122da  Graphics_drawStringCentered            
-00012352  __TI_decompress_lzss                   
-0001243a  drawCursor                             
-0001249a  drawO                                  
-000124f6  handleGameInput                        
-000125ac  __mspabi_divul                         
-000125ac  __mspabi_remul                         
-00012604  __TI_auto_init_nobinit_nopinit_hold_wdt
-00012658  initializeGame                         
-00012658  resetGame                              
-000126f6  HAL_LCD_SpiInit                        
-0001273e  Crystalfontz128x128_SetOrientation     
-00012784  configureLCD                           
-0001280c  isBoardFull                            
-0001284e  moveCursor                             
-00012890  configureADC                           
-000128d0  __mspabi_divli                         
-000128d0  __mspabi_remli                         
-00012910  __mspabi_srll_15                       
-00012914  __mspabi_srll_14                       
-00012918  __mspabi_srll_13                       
-0001291c  __mspabi_srll_12                       
-00012920  __mspabi_srll_11                       
-00012924  __mspabi_srll_10                       
-00012928  __mspabi_srll_9                        
-0001292c  __mspabi_srll_8                        
-00012930  __mspabi_srll_7                        
-00012934  __mspabi_srll_6                        
-00012938  __mspabi_srll_5                        
-0001293c  __mspabi_srll_4                        
-00012940  __mspabi_srll_3                        
-00012944  __mspabi_srll_2                        
-00012948  __mspabi_srll_1                        
-0001298a  Graphics_initContext                   
-00012a00  HAL_LCD_PortInit                       
-00012a94  configureClock                         
-00012ac2  __mpu_init                             
-00012aee  Graphics_drawPixel                     
-00012b16  __TI_zero_init_nomemset                
-00012b3a  __mspabi_mpyl_f5hw                     
-00012b5e  Graphics_drawHorizontalLineOnDisplay   
-00012b78  Graphics_drawVerticalLineOnDisplay     
-00012b92  configureGPIO                          
-00012bac  Graphics_setBackgroundColor            
-00012bc4  Graphics_setForegroundColor            
-00012bdc  changePlayer                           
-00012bf4  __mspabi_mpyi_f5hw                     
-00012c0c  memcpy                                 
-00012c20  HAL_LCD_writeCommand                   
-00012c32  HAL_LCD_writeData                      
-00012c44  __TI_decompress_none                   
-00012c56  Graphics_clearDisplay                  
-00012c66  switchGame                             
-00012c76  Graphics_clearDisplayOnDisplay         
-00012c84  Graphics_drawPixelOnDisplay            
-00012c92  Graphics_translateColorOnDisplay       
-00012ca0  __mspabi_slli                          
-00012caa  __mspabi_srli                          
-00012cb4  Graphics_setFont                       
-00012cba  C$$EXIT                                
-00012cba  abort                                  
-00012cc0  _system_pre_init                       
-00012cc6  _system_post_cinit                     
+000113c0  main                                   
+0001167c  drawMenu                               
+000118f8  drawBoard                              
+00011a24  Crystalfontz128x128_Init               
+00011b3c  Graphics_drawRectangle                 
+00011c40  checkWinner                            
+00011d32  Graphics_drawLineH                     
+00011e0e  Graphics_drawLineV                     
+00011ee0  drawX                                  
+00011fb2  Graphics_getStringWidth                
+00012074  computerMove                           
+00012128  readJoystick                           
+000121da  Crystalfontz128x128_SetDrawFrame       
+00012282  handleGameInput                        
+0001230e  updateDisplay                          
+00012390  placeMove                              
+0001240a  Graphics_drawStringCentered            
+00012482  __TI_decompress_lzss                   
+0001256a  drawCursor                             
+000125ca  drawO                                  
+00012680  playTone                               
+000126da  __mspabi_divul                         
+000126da  __mspabi_remul                         
+00012732  __TI_auto_init_nobinit_nopinit_hold_wdt
+00012786  initializeGame                         
+00012786  resetGame                              
+000127da  playWinSound                           
+00012876  HAL_LCD_SpiInit                        
+000128be  Crystalfontz128x128_SetOrientation     
+00012904  configureLCD                           
+0001298c  isBoardFull                            
+000129ce  moveCursor                             
+00012a10  configureADC                           
+00012a50  __mspabi_divli                         
+00012a50  __mspabi_remli                         
+00012a90  configureButtons                       
+00012ace  __mspabi_srll_15                       
+00012ad2  __mspabi_srll_14                       
+00012ad6  __mspabi_srll_13                       
+00012ada  __mspabi_srll_12                       
+00012ade  __mspabi_srll_11                       
+00012ae2  __mspabi_srll_10                       
+00012ae6  __mspabi_srll_9                        
+00012aea  __mspabi_srll_8                        
+00012aee  __mspabi_srll_7                        
+00012af2  __mspabi_srll_6                        
+00012af6  __mspabi_srll_5                        
+00012afa  __mspabi_srll_4                        
+00012afe  __mspabi_srll_3                        
+00012b02  __mspabi_srll_2                        
+00012b06  __mspabi_srll_1                        
+00012b48  Graphics_initContext                   
+00012bbe  HAL_LCD_PortInit                       
+00012c24  playDrawSound                          
+00012c82  configureClock                         
+00012cb0  __mpu_init                             
+00012cdc  configureBuzzer                        
+00012d06  Graphics_drawPixel                     
+00012d2e  __TI_zero_init_nomemset                
+00012d52  __mspabi_mpyl_f5hw                     
+00012d76  Graphics_drawHorizontalLineOnDisplay   
+00012d90  Graphics_drawVerticalLineOnDisplay     
+00012daa  configureGPIO                          
+00012dc4  Graphics_setBackgroundColor            
+00012ddc  Graphics_setForegroundColor            
+00012df4  changePlayer                           
+00012e0c  __mspabi_mpyi_f5hw                     
+00012e24  memcpy                                 
+00012e38  HAL_LCD_writeCommand                   
+00012e4a  HAL_LCD_writeData                      
+00012e5c  __TI_decompress_none                   
+00012e6e  Graphics_clearDisplay                  
+00012e7e  switchGame                             
+00012e8e  Graphics_clearDisplayOnDisplay         
+00012e9c  Graphics_drawPixelOnDisplay            
+00012eaa  Graphics_translateColorOnDisplay       
+00012eb8  playErrorSound                         
+00012ec6  playMoveSound                          
+00012ed4  __mspabi_slli                          
+00012ede  __mspabi_srli                          
+00012ee8  Graphics_setFont                       
+00012eee  C$$EXIT                                
+00012eee  abort                                  
+00012ef4  _system_pre_init                       
+00012efa  _system_post_cinit                     
 ffffffff  __TI_pprof_out_hndl                    
 ffffffff  __TI_prof_data_size                    
 ffffffff  __TI_prof_data_start                   
 ffffffff  __c_args__                             
 
-[1527 symbols]
+[1535 symbols]
