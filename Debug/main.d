@@ -22,6 +22,7 @@ main.obj: C:/ti/ccs2101/ccs/tools/compiler/ti-cgt-msp430_21.6.3.LTS/include/stdb
 main.obj: C:/ti/ccs2101/ccs/tools/compiler/ti-cgt-msp430_21.6.3.LTS/include/assert.h
 main.obj: ../LcdDriver/lcd_driver.h
 main.obj: C:/Users/Johnathan/workspace_ccstheia/LabProject/Grlib/grlib/grlib.h
+main.obj: ../game_logic.h
 
 ../main.c:
 
@@ -66,4 +67,6 @@ C:/ti/ccs2101/ccs/tools/compiler/ti-cgt-msp430_21.6.3.LTS/include/assert.h:
 ../LcdDriver/lcd_driver.h:
 
 C:/Users/Johnathan/workspace_ccstheia/LabProject/Grlib/grlib/grlib.h:
+
+../game_logic.h:
 
