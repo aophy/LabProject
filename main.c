@@ -33,7 +33,7 @@ uint8_t currentScreen = SCREEN_GAME;
 uint8_t menuSelection = MODE_PVP;
 
 volatile uint8_t switchGameFlag = 0;
-volatile uint8_t menuFlag = 0;
+volatile uint8_t resetGameFlag = 0;
 
 // hardware configs
 void configureGPIO(void);
@@ -104,21 +104,40 @@ int main(void)
         // Read joystick input
         joystickInput = readJoystick();
 
-        // Check if the switch game button was pressed
+        // Check if S1 was pressed to switch games
         if (switchGameFlag)
         {
             switchGameFlag = 0;
 
             if (currentScreen == SCREEN_GAME)
+            {
                 switchGame();
+            }
+
+            // Debounce S1
+            __delay_cycles(320000);
+
+            P3IFG &= ~BIT0;
+            P3IE |= BIT0;
         }
 
-        // Check if the menu button was pressed
-        if (menuFlag)
+        // Check if S2 was pressed to reset the current game
+        if (resetGameFlag)
         {
-            menuFlag = 0;
-            currentScreen = SCREEN_MENU;
-            drawMenu();
+            resetGameFlag = 0;
+
+            // Reset whichever game is currently active
+            resetGame(&games[activeGame],
+                      games[activeGame].gameMode);
+
+            // Refresh the LCD
+            updateDisplay();
+        
+            // Debounce S2
+            __delay_cycles(320000);
+        
+            P3IFG &= ~BIT1;
+            P3IE |= BIT1;
         }
 
         // Handle input based on current screen
@@ -128,18 +147,20 @@ int main(void)
         }
         else if (currentScreen == SCREEN_GAME)
         {
-            handleGameInput(joystickInput);
-
             // Check if it is the computer's turn
             if (games[activeGame].gameMode == MODE_PVC &&
             games[activeGame].currentPlayer == PLAYER_O &&
             games[activeGame].gameStatus == GAME_RUNNING)
             {
                 computerMove(&games[activeGame]);
-
-                playMoveSound();
-
+        
+                // Display the computer's move
                 updateDisplay();
+            }
+            else
+            {
+                // Handle human input
+                handleGameInput(joystickInput);
             }
         }
     }
@@ -258,7 +279,24 @@ void configureBuzzer(void)
 
 void configureButtons(void)
 {
-    // TODO: Configure buttons and interrupts
+    // Configure P3.0 and P3.1 as GPIO
+    P3SEL0 &= ~(BIT0 | BIT1);
+    P3SEL1 &= ~(BIT0 | BIT1);
+    // S1: Switch games (P3.0)
+    P3DIR &= ~BIT0;
+    P3REN |= BIT0;
+    P3OUT |= BIT0;
+    P3IES |= BIT0;
+    P3IFG &= ~BIT0;
+    P3IE |= BIT0;
+
+    // S2: Reset current game (P3.1)
+    P3DIR &= ~BIT1;
+    P3REN |= BIT1;
+    P3OUT |= BIT1;
+    P3IES |= BIT1;
+    P3IFG &= ~BIT1;
+    P3IE |= BIT1;
 }
 
 // display functions
@@ -775,7 +813,23 @@ void playDrawSound(void)
     // TODO: Sound for a draw
 }
 
-// ISR
-// TODO: Button interrupt service routines
-// S1: Set switchGameFlag
-// S2: Set menuFlag
+// Button interrupt service routine
+#pragma vector=PORT3_VECTOR
+__interrupt void PORT3_ISR(void)
+{
+    // S1: Switch between games
+    if (P3IFG & BIT0)
+    {
+        switchGameFlag = 1;
+        P3IE &= ~BIT0;
+        P3IFG &= ~BIT0;
+    }
+
+    // S2: Reset current game
+    if (P3IFG & BIT1)
+    {
+        resetGameFlag = 1;
+        P3IE &= ~BIT1;
+        P3IFG &= ~BIT1;
+    }
+}
