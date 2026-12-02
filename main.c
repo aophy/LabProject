@@ -4,21 +4,9 @@
 #include <stdlib.h>
 #include "GrLib/grlib/grlib.h"
 #include "LcdDriver/lcd_driver.h"
+#include "game_logic.h"
 
-#define BOARD_SIZE      3
 #define NUM_GAMES       2
-
-#define EMPTY           ' '
-#define PLAYER_X        'X'
-#define PLAYER_O        'O'
-
-#define MODE_PVP        0
-#define MODE_PVC        1
-
-#define GAME_RUNNING    0
-#define X_WIN           1
-#define O_WIN           2
-#define GAME_DRAW       3
 
 #define BOARD_X         16
 #define BOARD_Y         24
@@ -35,21 +23,6 @@
 #define JOY_PRESS       5
 
 Graphics_Context g_sContext;
-
-// game structure
-typedef struct
-{
-    char board[BOARD_SIZE][BOARD_SIZE];
-
-    uint8_t cursorRow;
-    uint8_t cursorCol;
-
-    char currentPlayer;
-
-    uint8_t gameMode;
-    uint8_t gameStatus;
-
-} Game;
 
 Game games[NUM_GAMES];
 
@@ -330,74 +303,10 @@ void handleGameInput(uint8_t input)
     // TODO: Handle completed games and restart
 }
 
-// game functions
-void initializeGame(Game *game, uint8_t mode)
-{
-    uint8_t row;
-    uint8_t col;
-
-    // Clear the game board
-    for (row = 0; row < BOARD_SIZE; row++)
-    {
-        for (col = 0; col < BOARD_SIZE; col++)
-        {
-            game->board[row][col] = EMPTY;
-        }
-    }
-
-    // Set starting cursor position
-    game->cursorRow = 1;
-    game->cursorCol = 1;
-
-    // Player X always starts
-    game->currentPlayer = PLAYER_X;
-
-    // Set game mode and status
-    game->gameMode = mode;
-    game->gameStatus = GAME_RUNNING;
-}
-
 void moveCursor(Game *game, uint8_t direction)
 {
     // TODO: Update cursor row and column
     // TODO: Prevent cursor from leaving board
-}
-
-uint8_t placeMove(Game *game)
-{
-    // TODO: Check if selected square is empty
-    // TODO: Place current player's symbol
-
-    return 0;
-}
-
-uint8_t checkWinner(Game *game)
-{
-    // TODO: Check all three rows
-    // TODO: Check all three columns
-    // TODO: Check both diagonals
-    // TODO: Check for draw
-
-    return GAME_RUNNING;
-}
-
-void changePlayer(Game *game)
-{
-    if (game->currentPlayer == PLAYER_X)
-    {
-        game->currentPlayer = PLAYER_O;
-    }
-    else
-    {
-        game->currentPlayer = PLAYER_X;
-    }
-}
-
-void computerMove(Game *game)
-{
-    // TODO: Check for winning move
-    // TODO: Block player's winning move
-    // TODO: Select an available square
 }
 
 void switchGame(void)
