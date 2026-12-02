@@ -2,6 +2,8 @@
 #include <msp430.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include "GrLib/grlib/grlib.h"
+#include "LcdDriver/lcd_driver.h"
 
 #define BOARD_SIZE      3
 #define NUM_GAMES       2
@@ -18,6 +20,10 @@
 #define O_WIN           2
 #define GAME_DRAW       3
 
+#define BOARD_X         16
+#define BOARD_Y         24
+#define CELL_SIZE       32
+
 #define SCREEN_MENU     0
 #define SCREEN_GAME     1
 
@@ -27,6 +33,8 @@
 #define JOY_LEFT        3
 #define JOY_RIGHT       4
 #define JOY_PRESS       5
+
+Graphics_Context g_sContext;
 
 // game structure
 typedef struct
@@ -158,7 +166,29 @@ int main(void)
 // hardware configs
 void configureClock(void)
 {
-    // TODO: Configure system clocks
+    // DCO frequency = 16 MHz
+    // MCLK = fDCO/1 = 16 MHz
+    // SMCLK = fDCO/1 = 16 MHz
+
+    // Activate memory wait state
+    FRCTL0 = FRCTLPW | NWAITS_1;
+
+    CSCTL0 = CSKEY;
+
+    // Set DCOFSEL to 4
+    CSCTL1 &= ~DCOFSEL_7;
+    CSCTL1 |= DCOFSEL_4;
+
+    // Set DCORSEL to 1
+    CSCTL1 |= DCORSEL;
+
+    // Change dividers to 1
+    CSCTL3 &= ~(DIVS2 | DIVS1 | DIVS0);
+    CSCTL3 &= ~(DIVM2 | DIVM1 | DIVM0);
+
+    CSCTL0_H = 0;
+
+    return;
 }
 
 void configureGPIO(void)
@@ -175,7 +205,28 @@ void configureADC(void)
 
 void configureLCD(void)
 {
-    // TODO: Initialize pixel display
+    // Initialize the display
+    Crystalfontz128x128_Init();
+
+    // Set the screen orientation
+    Crystalfontz128x128_SetOrientation(0);
+
+    // Initialize the graphics context
+    Graphics_initContext(&g_sContext,
+                         &g_sCrystalfontz128x128);
+
+    // Set background and foreground colors
+    Graphics_setBackgroundColor(&g_sContext,
+                                GRAPHICS_COLOR_BLACK);
+
+    Graphics_setForegroundColor(&g_sContext,
+                                GRAPHICS_COLOR_WHITE);
+
+    // Set the default font
+    GrContextFontSet(&g_sContext, &g_sFontFixed6x8);
+
+    // Clear the screen
+    Graphics_clearDisplay(&g_sContext);
 }
 
 void configureBuzzer(void)
@@ -191,7 +242,43 @@ void configureButtons(void)
 // display functions
 void drawMenu(void)
 {
-    // TODO: Display game mode selection
+    Graphics_Rectangle border = {16, 24, 112, 120};
+    Graphics_Rectangle cursor = {51, 59, 77, 85};
+
+    // Clear the screen
+    Graphics_clearDisplay(&g_sContext);
+
+    // Set text and grid color
+    Graphics_setForegroundColor(&g_sContext,
+                                GRAPHICS_COLOR_WHITE);
+
+    // Display title
+    Graphics_drawStringCentered(&g_sContext,
+                                "TIC-TAC-TOE",
+                                AUTO_STRING_LENGTH,
+                                64, 6, OPAQUE_TEXT);
+
+    Graphics_drawStringCentered(&g_sContext,
+                                "GAME 1",
+                                AUTO_STRING_LENGTH,
+                                64, 17, OPAQUE_TEXT);
+
+    // Draw outer border
+    Graphics_drawRectangle(&g_sContext, &border);
+
+    // Draw vertical lines
+    Graphics_drawLineV(&g_sContext, 48, 24, 120);
+    Graphics_drawLineV(&g_sContext, 80, 24, 120);
+
+    // Draw horizontal lines
+    Graphics_drawLineH(&g_sContext, 16, 112, 56);
+    Graphics_drawLineH(&g_sContext, 16, 112, 88);
+
+    // Draw the cursor
+    Graphics_setForegroundColor(&g_sContext,
+                                GRAPHICS_COLOR_YELLOW);
+
+    Graphics_drawRectangle(&g_sContext, &cursor);
 }
 
 void drawBoard(Game *game)
