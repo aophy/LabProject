@@ -33,6 +33,8 @@
 #define JOY_LEFT        3
 #define JOY_RIGHT       4
 #define JOY_PRESS       5
+#define JOY_LOW         1000
+#define JOY_HIGH        3000
 
 Graphics_Context g_sContext;
 
@@ -54,7 +56,7 @@ typedef struct
 Game games[NUM_GAMES];
 
 uint8_t activeGame = 0;
-uint8_t currentScreen = SCREEN_MENU;
+uint8_t currentScreen = SCREEN_GAME;
 uint8_t menuSelection = MODE_PVP;
 
 volatile uint8_t switchGameFlag = 0;
@@ -118,8 +120,8 @@ int main(void)
     // Enable global interrupts
     __enable_interrupt();
 
-    // Display main menu
-    drawMenu();
+    // Display initial game board
+    updateDisplay();
 
     while (1)
     {
@@ -200,7 +202,37 @@ void configureGPIO(void)
 
 void configureADC(void)
 {
-    // TODO: Configure ADC for joystick X and Y axes
+    // Configure X-axis
+    P9SEL1 |= BIT2;
+    P9SEL0 |= BIT2;
+
+    // Configure Y-axis
+    P8SEL1 |= BIT7;
+    P8SEL0 |= BIT7;
+
+    // Disable conversions during configuration
+    ADC12CTL0 &= ~ADC12ENC;
+
+    // Turn on ADC and configure sample-and-hold
+    ADC12CTL0 = ADC12ON | ADC12SHT0_3 | ADC12MSC;
+
+    // Select sampling timer and sequence of channels
+    ADC12CTL1 = ADC12SHP | ADC12CONSEQ_1;
+
+    // Select 12-bit resolution
+    ADC12CTL2 = ADC12RES_2;
+
+    // Start conversions at ADC12MEM0
+    ADC12CTL3 = 0;
+
+    // X-axis: A10
+    ADC12MCTL0 = ADC12INCH_10;
+
+    // Y-axis: A4, end of sequence
+    ADC12MCTL1 = ADC12INCH_4 | ADC12EOS;
+
+    // Enable conversions
+    ADC12CTL0 |= ADC12ENC;
 }
 
 void configureLCD(void)
@@ -283,17 +315,80 @@ void drawMenu(void)
 
 void drawBoard(Game *game)
 {
-    // TODO: Draw grid and existing X and O symbols
+    Graphics_Rectangle border = {16, 24, 112, 120};
+
+    // Clear the screen
+    Graphics_clearDisplay(&g_sContext);
+
+    // Set grid color
+    Graphics_setForegroundColor(&g_sContext,
+                                GRAPHICS_COLOR_WHITE);
+
+    // Draw outer border
+    Graphics_drawRectangle(&g_sContext, &border);
+
+    // Draw vertical lines
+    Graphics_drawLineV(&g_sContext, 48, 24, 120);
+    Graphics_drawLineV(&g_sContext, 80, 24, 120);
+
+    // Draw horizontal lines
+    Graphics_drawLineH(&g_sContext, 16, 112, 56);
+    Graphics_drawLineH(&g_sContext, 16, 112, 88);
+
+    // TODO: Draw existing X and O symbols
 }
 
 void drawCursor(Game *game)
 {
-    // TODO: Highlight currently selected square
+    Graphics_Rectangle cursor;
+
+    int x;
+    int y;
+
+    // Calculate selected square coordinates
+    x = BOARD_X + game->cursorCol * CELL_SIZE;
+    y = BOARD_Y + game->cursorRow * CELL_SIZE;
+
+    // Set cursor dimensions
+    cursor.xMin = x + 3;
+    cursor.yMin = y + 3;
+    cursor.xMax = x + 29;
+    cursor.yMax = y + 29;
+
+    // Set cursor color
+    Graphics_setForegroundColor(&g_sContext,
+                                GRAPHICS_COLOR_YELLOW);
+
+    // Draw cursor
+    Graphics_drawRectangle(&g_sContext, &cursor);
 }
 
 void drawStatus(Game *game)
 {
-    // TODO: Display game number, turn and result
+    Graphics_setForegroundColor(&g_sContext,
+                                GRAPHICS_COLOR_WHITE);
+
+    // Display title
+    Graphics_drawStringCentered(&g_sContext,
+                                "TIC-TAC-TOE",
+                                AUTO_STRING_LENGTH,
+                                64, 6, OPAQUE_TEXT);
+
+    // Display active game
+    if (activeGame == 0)
+    {
+        Graphics_drawStringCentered(&g_sContext,
+                                    "GAME 1",
+                                    AUTO_STRING_LENGTH,
+                                    64, 17, OPAQUE_TEXT);
+    }
+    else
+    {
+        Graphics_drawStringCentered(&g_sContext,
+                                    "GAME 2",
+                                    AUTO_STRING_LENGTH,
+                                    64, 17, OPAQUE_TEXT);
+    }
 }
 
 void updateDisplay(void)
@@ -313,10 +408,57 @@ void updateDisplay(void)
 // joystick functions
 uint8_t readJoystick(void)
 {
-    // TODO: Read ADC values and joystick button
-    // TODO: Detect direction and debounce input
+    uint16_t x;
+    uint16_t y;
 
-    return JOY_IDLE;
+    uint8_t direction = JOY_IDLE;
+
+    static uint8_t joystickReady = 1;
+
+    // Start ADC conversion
+    ADC12CTL0 |= ADC12SC;
+
+    // Wait for conversion to complete
+    while (ADC12CTL1 & ADC12BUSY);
+
+    // Read X and Y coordinates
+    x = ADC12MEM0;
+    y = ADC12MEM1;
+
+    // Determine joystick direction
+    if (x < JOY_LOW)
+    {
+        direction = JOY_LEFT;
+    }
+    else if (x > JOY_HIGH)
+    {
+        direction = JOY_RIGHT;
+    }
+    else if (y < JOY_LOW)
+    {
+        direction = JOY_DOWN;
+    }
+    else if (y > JOY_HIGH)
+    {
+        direction = JOY_UP;
+    }
+
+    // Allow another movement when joystick is centered
+    if (direction == JOY_IDLE)
+    {
+        joystickReady = 1;
+        return JOY_IDLE;
+    }
+
+    // Prevent repeated movement while holding joystick
+    if (joystickReady == 0)
+    {
+        return JOY_IDLE;
+    }
+
+    joystickReady = 0;
+
+    return direction;
 }
 
 void handleMenuInput(uint8_t input)
@@ -326,8 +468,28 @@ void handleMenuInput(uint8_t input)
 
 void handleGameInput(uint8_t input)
 {
-    // TODO: Move cursor or place X/O
-    // TODO: Handle completed games and restart
+    Game *game = &games[activeGame];
+
+    uint8_t previousRow = game->cursorRow;
+    uint8_t previousCol = game->cursorCol;
+
+    if (input == JOY_UP ||
+        input == JOY_DOWN ||
+        input == JOY_LEFT ||
+        input == JOY_RIGHT)
+    {
+        // Move cursor
+        moveCursor(game, input);
+
+        // Update display only if cursor moved
+        if (previousRow != game->cursorRow ||
+            previousCol != game->cursorCol)
+        {
+            updateDisplay();
+        }
+    }
+
+    // TODO: Handle joystick button press
 }
 
 // game functions
@@ -359,8 +521,39 @@ void initializeGame(Game *game, uint8_t mode)
 
 void moveCursor(Game *game, uint8_t direction)
 {
-    // TODO: Update cursor row and column
-    // TODO: Prevent cursor from leaving board
+    switch (direction)
+    {
+        case JOY_UP:
+
+            if (game->cursorRow > 0)
+                game->cursorRow--;
+
+            break;
+
+        case JOY_DOWN:
+
+            if (game->cursorRow < BOARD_SIZE - 1)
+                game->cursorRow++;
+
+            break;
+
+        case JOY_LEFT:
+
+            if (game->cursorCol > 0)
+                game->cursorCol--;
+
+            break;
+
+        case JOY_RIGHT:
+
+            if (game->cursorCol < BOARD_SIZE - 1)
+                game->cursorCol++;
+
+            break;
+
+        default:
+            break;
+    }
 }
 
 uint8_t placeMove(Game *game)
