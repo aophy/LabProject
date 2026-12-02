@@ -76,6 +76,8 @@ void drawBoard(Game *game);
 void drawCursor(Game *game);
 void drawStatus(Game *game);
 void updateDisplay(void);
+void drawX(uint8_t row, uint8_t col);
+void drawO(uint8_t row, uint8_t col);
 
 // joystick functions
 uint8_t readJoystick(void);
@@ -195,8 +197,18 @@ void configureClock(void)
 
 void configureGPIO(void)
 {
-    // TODO: Configure GPIO pins
+    // Configure joystick button as GPIO
+    P3SEL0 &= ~BIT2;
+    P3SEL1 &= ~BIT2;
 
+    // Configure joystick button as input
+    P3DIR &= ~BIT2;
+
+    // Enable internal pull-up resistor
+    P3REN |= BIT2;
+    P3OUT |= BIT2;
+
+    // Disable GPIO high-impedance mode
     PM5CTL0 &= ~LOCKLPM5;
 }
 
@@ -317,6 +329,9 @@ void drawBoard(Game *game)
 {
     Graphics_Rectangle border = {16, 24, 112, 120};
 
+    uint8_t row;
+    uint8_t col;
+
     // Clear the screen
     Graphics_clearDisplay(&g_sContext);
 
@@ -335,7 +350,21 @@ void drawBoard(Game *game)
     Graphics_drawLineH(&g_sContext, 16, 112, 56);
     Graphics_drawLineH(&g_sContext, 16, 112, 88);
 
-    // TODO: Draw existing X and O symbols
+    // Draw existing X and O symbols
+    for (row = 0; row < BOARD_SIZE; row++)
+    {
+        for (col = 0; col < BOARD_SIZE; col++)
+        {
+            if (game->board[row][col] == PLAYER_X)
+            {
+                drawX(row, col);
+            }
+            else if (game->board[row][col] == PLAYER_O)
+            {
+                drawO(row, col);
+            }
+        }
+    }
 }
 
 void drawCursor(Game *game)
@@ -368,24 +397,40 @@ void drawStatus(Game *game)
     Graphics_setForegroundColor(&g_sContext,
                                 GRAPHICS_COLOR_WHITE);
 
-    // Display title
-    Graphics_drawStringCentered(&g_sContext,
-                                "TIC-TAC-TOE",
-                                AUTO_STRING_LENGTH,
-                                64, 6, OPAQUE_TEXT);
-
     // Display active game
     if (activeGame == 0)
     {
         Graphics_drawStringCentered(&g_sContext,
-                                    "GAME 1",
+                                    "GAME 1 - PVP",
                                     AUTO_STRING_LENGTH,
-                                    64, 17, OPAQUE_TEXT);
+                                    64, 6, OPAQUE_TEXT);
     }
     else
     {
         Graphics_drawStringCentered(&g_sContext,
                                     "GAME 2",
+                                    AUTO_STRING_LENGTH,
+                                    64, 6, OPAQUE_TEXT);
+    }
+
+    // Display current player's turn
+    if (game->currentPlayer == PLAYER_X)
+    {
+        Graphics_setForegroundColor(&g_sContext,
+                                    GRAPHICS_COLOR_RED);
+
+        Graphics_drawStringCentered(&g_sContext,
+                                    "X'S TURN",
+                                    AUTO_STRING_LENGTH,
+                                    64, 17, OPAQUE_TEXT);
+    }
+    else
+    {
+        Graphics_setForegroundColor(&g_sContext,
+                                    GRAPHICS_COLOR_BLUE);
+
+        Graphics_drawStringCentered(&g_sContext,
+                                    "O'S TURN",
                                     AUTO_STRING_LENGTH,
                                     64, 17, OPAQUE_TEXT);
     }
@@ -405,6 +450,45 @@ void updateDisplay(void)
     }
 }
 
+void drawX(uint8_t row, uint8_t col)
+{
+    int x;
+    int y;
+
+    x = BOARD_X + col * CELL_SIZE;
+    y = BOARD_Y + row * CELL_SIZE;
+
+    // Set X color
+    Graphics_setForegroundColor(&g_sContext,
+                                GRAPHICS_COLOR_RED);
+
+    // Draw first diagonal
+    Graphics_drawLine(&g_sContext,
+                      x + 8, y + 8,
+                      x + 24, y + 24);
+
+    // Draw second diagonal
+    Graphics_drawLine(&g_sContext,
+                      x + 24, y + 8,
+                      x + 8, y + 24);
+}
+
+void drawO(uint8_t row, uint8_t col)
+{
+    int x;
+    int y;
+
+    x = BOARD_X + col * CELL_SIZE + 16;
+    y = BOARD_Y + row * CELL_SIZE + 16;
+
+    // Set O color
+    Graphics_setForegroundColor(&g_sContext,
+                                GRAPHICS_COLOR_BLUE);
+
+    // Draw circle
+    Graphics_drawCircle(&g_sContext, x, y, 9);
+}
+
 // joystick functions
 uint8_t readJoystick(void)
 {
@@ -414,6 +498,35 @@ uint8_t readJoystick(void)
     uint8_t direction = JOY_IDLE;
 
     static uint8_t joystickReady = 1;
+    static uint8_t buttonReady = 1;
+
+    // Check joystick button
+    if (!(P3IN & BIT2))
+    {
+        if (buttonReady)
+        {
+            // Debounce button
+            __delay_cycles(320000);
+
+            if (!(P3IN & BIT2))
+            {
+                buttonReady = 0;
+                return JOY_PRESS;
+            }
+        }
+
+        return JOY_IDLE;
+    }
+    else if (!buttonReady)
+    {
+        // Debounce button release
+        __delay_cycles(320000);
+
+        if (P3IN & BIT2)
+            buttonReady = 1;
+
+        return JOY_IDLE;
+    }
 
     // Start ADC conversion
     ADC12CTL0 |= ADC12SC;
@@ -443,14 +556,14 @@ uint8_t readJoystick(void)
         direction = JOY_UP;
     }
 
-    // Allow another movement when joystick is centered
+    // Allow another movement when centered
     if (direction == JOY_IDLE)
     {
         joystickReady = 1;
         return JOY_IDLE;
     }
 
-    // Prevent repeated movement while holding joystick
+    // Prevent repeated movement
     if (joystickReady == 0)
     {
         return JOY_IDLE;
@@ -473,12 +586,12 @@ void handleGameInput(uint8_t input)
     uint8_t previousRow = game->cursorRow;
     uint8_t previousCol = game->cursorCol;
 
+    // Handle joystick movement
     if (input == JOY_UP ||
         input == JOY_DOWN ||
         input == JOY_LEFT ||
         input == JOY_RIGHT)
     {
-        // Move cursor
         moveCursor(game, input);
 
         // Update display only if cursor moved
@@ -489,7 +602,27 @@ void handleGameInput(uint8_t input)
         }
     }
 
-    // TODO: Handle joystick button press
+    // Handle joystick button press
+    else if (input == JOY_PRESS)
+    {
+        // Attempt to place current player's symbol
+        if (placeMove(game))
+        {
+            // Successful move
+            playMoveSound();
+
+            // Switch to next player
+            changePlayer(game);
+
+            // Refresh display
+            updateDisplay();
+        }
+        else
+        {
+            // Invalid move
+            playErrorSound();
+        }
+    }
 }
 
 // game functions
@@ -558,10 +691,23 @@ void moveCursor(Game *game, uint8_t direction)
 
 uint8_t placeMove(Game *game)
 {
-    // TODO: Check if selected square is empty
-    // TODO: Place current player's symbol
+    // Check if game is still running
+    if (game->gameStatus != GAME_RUNNING)
+    {
+        return 0;
+    }
 
-    return 0;
+    // Check if selected square is occupied
+    if (game->board[game->cursorRow][game->cursorCol] != EMPTY)
+    {
+        return 0;
+    }
+
+    // Place current player's symbol
+    game->board[game->cursorRow][game->cursorCol] =
+        game->currentPlayer;
+
+    return 1;
 }
 
 uint8_t checkWinner(Game *game)
