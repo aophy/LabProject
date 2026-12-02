@@ -1,4 +1,3 @@
-
 #include <msp430.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -29,7 +28,7 @@ Graphics_Context g_sContext;
 Game games[NUM_GAMES];
 
 uint8_t activeGame = 0;
-uint8_t currentScreen = SCREEN_GAME;
+uint8_t currentScreen = SCREEN_MENU;
 uint8_t menuSelection = MODE_PVP;
 
 volatile uint8_t switchGameFlag = 0;
@@ -302,43 +301,73 @@ void configureButtons(void)
 // display functions
 void drawMenu(void)
 {
-    Graphics_Rectangle border = {16, 24, 112, 120};
-    Graphics_Rectangle cursor = {51, 59, 77, 85};
+    Graphics_Rectangle pvpBox = {9, 45, 119, 70};
+    Graphics_Rectangle aiBox = {9, 75, 119, 100};
 
     // Clear the screen
     Graphics_clearDisplay(&g_sContext);
 
-    // Set text and grid color
+    // Display title
     Graphics_setForegroundColor(&g_sContext,
                                 GRAPHICS_COLOR_WHITE);
 
-    // Display title
     Graphics_drawStringCentered(&g_sContext,
-                                "TIC-TAC-TOE",
-                                AUTO_STRING_LENGTH,
-                                64, 6, OPAQUE_TEXT);
+        "TIC-TAC-TOE", AUTO_STRING_LENGTH,
+        64, 12, OPAQUE_TEXT);
+
+    Graphics_drawLineH(&g_sContext, 15, 113, 23);
 
     Graphics_drawStringCentered(&g_sContext,
-                                "GAME 1",
-                                AUTO_STRING_LENGTH,
-                                64, 17, OPAQUE_TEXT);
+        "SELECT GAME MODE", AUTO_STRING_LENGTH,
+        64, 33, OPAQUE_TEXT);
 
-    // Draw outer border
-    Graphics_drawRectangle(&g_sContext, &border);
+    // Draw Player vs Player option
+    if (menuSelection == MODE_PVP)
+    {
+        Graphics_setForegroundColor(&g_sContext,
+                                    GRAPHICS_COLOR_YELLOW);
+    }
+    else
+    {
+        Graphics_setForegroundColor(&g_sContext,
+                                    GRAPHICS_COLOR_WHITE);
+    }
 
-    // Draw vertical lines
-    Graphics_drawLineV(&g_sContext, 48, 24, 120);
-    Graphics_drawLineV(&g_sContext, 80, 24, 120);
+    Graphics_drawRectangle(&g_sContext, &pvpBox);
 
-    // Draw horizontal lines
-    Graphics_drawLineH(&g_sContext, 16, 112, 56);
-    Graphics_drawLineH(&g_sContext, 16, 112, 88);
+    Graphics_drawStringCentered(&g_sContext,
+        "PLAYER VS PLAYER", AUTO_STRING_LENGTH,
+        64, 57, OPAQUE_TEXT);
 
-    // Draw the cursor
+    // Draw Player vs AI option
+    if (menuSelection == MODE_PVC)
+    {
+        Graphics_setForegroundColor(&g_sContext,
+                                    GRAPHICS_COLOR_YELLOW);
+    }
+    else
+    {
+        Graphics_setForegroundColor(&g_sContext,
+                                    GRAPHICS_COLOR_WHITE);
+    }
+
+    Graphics_drawRectangle(&g_sContext, &aiBox);
+
+    Graphics_drawStringCentered(&g_sContext,
+        "PLAYER VS CPU", AUTO_STRING_LENGTH,
+        64, 87, OPAQUE_TEXT);
+
+    // Display instructions
     Graphics_setForegroundColor(&g_sContext,
-                                GRAPHICS_COLOR_YELLOW);
+                                GRAPHICS_COLOR_WHITE);
 
-    Graphics_drawRectangle(&g_sContext, &cursor);
+    Graphics_drawStringCentered(&g_sContext,
+        "MOVE TO SELECT", AUTO_STRING_LENGTH,
+        64, 110, OPAQUE_TEXT);
+
+    Graphics_drawStringCentered(&g_sContext,
+        "PRESS TO START", AUTO_STRING_LENGTH,
+        64, 121, OPAQUE_TEXT);
 }
 
 void drawBoard(Game *game)
@@ -700,7 +729,42 @@ uint8_t readJoystick(void)
 
 void handleMenuInput(uint8_t input)
 {
-    // TODO: Navigate menu and select game mode
+    // Select Player vs Player
+    if (input == JOY_UP)
+    {
+        if (menuSelection != MODE_PVP)
+        {
+            menuSelection = MODE_PVP;
+            drawMenu();
+        }
+    }
+
+    // Select Player vs AI
+    else if (input == JOY_DOWN)
+    {
+        if (menuSelection != MODE_PVC)
+        {
+            menuSelection = MODE_PVC;
+            drawMenu();
+        }
+    }
+
+    // Enter selected game
+    else if (input == JOY_PRESS)
+    {
+        if (menuSelection == MODE_PVP)
+        {
+            activeGame = 0;
+        }
+        else
+        {
+            activeGame = 1;
+        }
+
+        currentScreen = SCREEN_GAME;
+
+        updateDisplay();
+    }
 }
 
 void handleGameInput(uint8_t input)
