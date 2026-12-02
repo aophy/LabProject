@@ -51,6 +51,7 @@ void drawStatus(Game *game);
 void updateDisplay(void);
 void drawX(uint8_t row, uint8_t col);
 void drawO(uint8_t row, uint8_t col);
+void drawWinningLine(Game *game);
 
 // joystick functions
 uint8_t readJoystick(void);
@@ -148,8 +149,8 @@ int main(void)
         {
             // Check if it is the computer's turn
             if (games[activeGame].gameMode == MODE_PVC &&
-                games[activeGame].currentPlayer == PLAYER_O &&
-                games[activeGame].gameStatus == GAME_RUNNING)
+            games[activeGame].currentPlayer == PLAYER_O &&
+            games[activeGame].gameStatus == GAME_RUNNING)
             {
                 computerMove(&games[activeGame]);
         
@@ -409,45 +410,83 @@ void drawCursor(Game *game)
 
 void drawStatus(Game *game)
 {
+    // Display game number and mode
     Graphics_setForegroundColor(&g_sContext,
                                 GRAPHICS_COLOR_WHITE);
 
-    // Display active game
     if (activeGame == 0)
     {
         Graphics_drawStringCentered(&g_sContext,
-                                    "GAME 1 - PVP",
-                                    AUTO_STRING_LENGTH,
-                                    64, 6, OPAQUE_TEXT);
+            game->gameMode == MODE_PVP ?
+            "GAME 1 - PVP" : "GAME 1 - CPU",
+            AUTO_STRING_LENGTH, 64, 6, OPAQUE_TEXT);
     }
     else
     {
         Graphics_drawStringCentered(&g_sContext,
-                                    "GAME 2",
-                                    AUTO_STRING_LENGTH,
-                                    64, 6, OPAQUE_TEXT);
+            game->gameMode == MODE_PVP ?
+            "GAME 2 - PVP" : "GAME 2 - CPU",
+            AUTO_STRING_LENGTH, 64, 6, OPAQUE_TEXT);
     }
 
-    // Display current player's turn
-    if (game->currentPlayer == PLAYER_X)
+    // Display game result or current turn
+    switch (game->gameStatus)
     {
-        Graphics_setForegroundColor(&g_sContext,
-                                    GRAPHICS_COLOR_RED);
+        case X_WIN:
 
-        Graphics_drawStringCentered(&g_sContext,
-                                    "X'S TURN",
-                                    AUTO_STRING_LENGTH,
-                                    64, 17, OPAQUE_TEXT);
-    }
-    else
-    {
-        Graphics_setForegroundColor(&g_sContext,
-                                    GRAPHICS_COLOR_BLUE);
+            Graphics_setForegroundColor(&g_sContext,
+                                        GRAPHICS_COLOR_GREEN);
 
-        Graphics_drawStringCentered(&g_sContext,
-                                    "O'S TURN",
-                                    AUTO_STRING_LENGTH,
-                                    64, 17, OPAQUE_TEXT);
+            Graphics_drawStringCentered(&g_sContext,
+                "X WINS!", AUTO_STRING_LENGTH,
+                64, 17, OPAQUE_TEXT);
+
+            break;
+
+        case O_WIN:
+
+            Graphics_setForegroundColor(&g_sContext,
+                                        GRAPHICS_COLOR_GREEN);
+
+            Graphics_drawStringCentered(&g_sContext,
+                "O WINS!", AUTO_STRING_LENGTH,
+                64, 17, OPAQUE_TEXT);
+
+            break;
+
+        case GAME_DRAW:
+
+            Graphics_setForegroundColor(&g_sContext,
+                                        GRAPHICS_COLOR_YELLOW);
+
+            Graphics_drawStringCentered(&g_sContext,
+                "DRAW!", AUTO_STRING_LENGTH,
+                64, 17, OPAQUE_TEXT);
+
+            break;
+
+        case GAME_RUNNING:
+
+            if (game->currentPlayer == PLAYER_X)
+            {
+                Graphics_setForegroundColor(&g_sContext,
+                                            GRAPHICS_COLOR_RED);
+
+                Graphics_drawStringCentered(&g_sContext,
+                    "X'S TURN", AUTO_STRING_LENGTH,
+                    64, 17, OPAQUE_TEXT);
+            }
+            else
+            {
+                Graphics_setForegroundColor(&g_sContext,
+                                            GRAPHICS_COLOR_BLUE);
+
+                Graphics_drawStringCentered(&g_sContext,
+                    "O'S TURN", AUTO_STRING_LENGTH,
+                    64, 17, OPAQUE_TEXT);
+            }
+
+            break;
     }
 }
 
@@ -460,7 +499,16 @@ void updateDisplay(void)
     else
     {
         drawBoard(&games[activeGame]);
-        drawCursor(&games[activeGame]);
+
+        if (games[activeGame].gameStatus == GAME_RUNNING)
+        {
+            drawCursor(&games[activeGame]);
+        }
+        else
+        {
+            drawWinningLine(&games[activeGame]);
+        }
+
         drawStatus(&games[activeGame]);
     }
 }
@@ -502,6 +550,67 @@ void drawO(uint8_t row, uint8_t col)
 
     // Draw circle
     Graphics_drawCircle(&g_sContext, x, y, 9);
+}
+
+void drawWinningLine(Game *game)
+{
+    uint8_t i;
+    char winner;
+
+    // Determine winning player
+    if (game->gameStatus == X_WIN)
+        winner = PLAYER_X;
+    else if (game->gameStatus == O_WIN)
+        winner = PLAYER_O;
+    else
+        return;
+
+    Graphics_setForegroundColor(&g_sContext,
+                                GRAPHICS_COLOR_GREEN);
+
+    // Check rows
+    for (i = 0; i < BOARD_SIZE; i++)
+    {
+        if (game->board[i][0] == winner &&
+            game->board[i][1] == winner &&
+            game->board[i][2] == winner)
+        {
+            Graphics_drawLine(&g_sContext,
+                32, 40 + i * CELL_SIZE,
+                96, 40 + i * CELL_SIZE);
+        }
+    }
+
+    // Check columns
+    for (i = 0; i < BOARD_SIZE; i++)
+    {
+        if (game->board[0][i] == winner &&
+            game->board[1][i] == winner &&
+            game->board[2][i] == winner)
+        {
+            Graphics_drawLine(&g_sContext,
+                32 + i * CELL_SIZE, 40,
+                32 + i * CELL_SIZE, 104);
+        }
+    }
+
+    // Check first diagonal
+    if (game->board[0][0] == winner &&
+        game->board[1][1] == winner &&
+        game->board[2][2] == winner)
+    {
+        Graphics_drawLine(&g_sContext,
+                          32, 40, 96, 104);
+    }
+
+    // Check second diagonal
+    if (game->board[0][2] == winner &&
+        game->board[1][1] == winner &&
+        game->board[2][0] == winner)
+    {
+        Graphics_drawLine(&g_sContext,
+                          96, 40, 32, 104);
+    }
 }
 
 // joystick functions
