@@ -117,8 +117,8 @@ int main(void)
             // Debounce S1
             __delay_cycles(320000);
 
-            P3IFG &= ~BIT0;
-            P3IE |= BIT0;
+            P1IFG &= ~BIT1;
+            P1IE |= BIT1;
         }
 
         // Check if S2 was pressed to reset the current game
@@ -126,18 +126,20 @@ int main(void)
         {
             resetGameFlag = 0;
 
-            // Reset whichever game is currently active
-            resetGame(&games[activeGame],
-                      games[activeGame].gameMode);
+            // Return to the main menu after the game has concluded
+            if (currentScreen == SCREEN_GAME &&
+                games[activeGame].gameStatus != GAME_RUNNING)
+            {
+                menuSelection = games[activeGame].gameMode;
+                currentScreen = SCREEN_MENU;
+                updateDisplay();
+            }
 
-            // Refresh the LCD
-            updateDisplay();
-        
-            // Debounce S2
+            // Debounce S2 and re-enable its interrupt
             __delay_cycles(320000);
-        
-            P3IFG &= ~BIT1;
-            P3IE |= BIT1;
+
+            P1IFG &= ~BIT2;
+            P1IE |= BIT2;
         }
 
         // Handle input based on current screen
@@ -306,24 +308,25 @@ void configureBuzzer(void)
 
 void configureButtons(void)
 {
-    // Configure P3.0 and P3.1 as GPIO
-    P3SEL0 &= ~(BIT0 | BIT1);
-    P3SEL1 &= ~(BIT0 | BIT1);
-    // S1: Switch games (P3.0)
-    P3DIR &= ~BIT0;
-    P3REN |= BIT0;
-    P3OUT |= BIT0;
-    P3IES |= BIT0;
-    P3IFG &= ~BIT0;
-    P3IE |= BIT0;
+    // LaunchPad S1: P1.1 - Switch between games
+    P1SEL0 &= ~BIT1;
+    P1SEL1 &= ~BIT1;
+    P1DIR &= ~BIT1;
+    P1REN |= BIT1;
+    P1OUT |= BIT1;
+    P1IES |= BIT1;
+    P1IFG &= ~BIT1;
+    P1IE |= BIT1;
 
-    // S2: Reset current game (P3.1)
-    P3DIR &= ~BIT1;
-    P3REN |= BIT1;
-    P3OUT |= BIT1;
-    P3IES |= BIT1;
-    P3IFG &= ~BIT1;
-    P3IE |= BIT1;
+    // LaunchPad S2: P1.2 - Return to menu after a completed game
+    P1SEL0 &= ~BIT2;
+    P1SEL1 &= ~BIT2;
+    P1DIR &= ~BIT2;
+    P1REN |= BIT2;
+    P1OUT |= BIT2;
+    P1IES |= BIT2;
+    P1IFG &= ~BIT2;
+    P1IE |= BIT2;
 }
 
 // display functions
@@ -789,6 +792,9 @@ void handleMenuInput(uint8_t input)
             activeGame = 1;
         }
 
+        // Start a fresh game in the selected mode
+        initializeGame(&games[activeGame], menuSelection);
+
         currentScreen = SCREEN_GAME;
 
         updateDisplay();
@@ -963,22 +969,22 @@ void playDrawSound(void)
 }
 
 // Button interrupt service routine
-#pragma vector=PORT3_VECTOR
-__interrupt void PORT3_ISR(void)
+#pragma vector=PORT1_VECTOR
+__interrupt void PORT1_ISR(void)
 {
-    // S1: Switch between games
-    if (P3IFG & BIT0)
+    // S1 (P1.1): Switch between games
+    if (P1IFG & BIT1)
     {
         switchGameFlag = 1;
-        P3IE &= ~BIT0;
-        P3IFG &= ~BIT0;
+        P1IE &= ~BIT1;
+        P1IFG &= ~BIT1;
     }
 
-    // S2: Reset current game
-    if (P3IFG & BIT1)
+    // S2 (P1.2): Return to menu after a completed game
+    if (P1IFG & BIT2)
     {
         resetGameFlag = 1;
-        P3IE &= ~BIT1;
-        P3IFG &= ~BIT1;
+        P1IE &= ~BIT2;
+        P1IFG &= ~BIT2;
     }
 }
